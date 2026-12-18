@@ -157,20 +157,27 @@ public class YamanoteRailwaySignScreen extends ScreenMapper implements IGui {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        // Thanks to https://github.com/AurLemon/MTR-Station-Decoration-Addon/blob/mtr-3.2.2/1.20/common/src/main/java/top/mcmtr/screen/YamanoteRailwaySignScreen.java
+        // We replicated their excellent transplant design, the original author: AurLemon
+        // 感谢 https://github.com/AurL原作者：AurLemonemon/MTR-Station-Decoration-Addon/blob/mtr-3.2.2/1.20/common/src/main/java/top/mcmtr/screen/YamanoteRailwaySignScreen.java
+        // 复制自另一MSD-MTR3-1.20.1移植，
+
         try {
-            renderBackground(guiGraphics);
-            super.render(guiGraphics, mouseX, mouseY, delta);
+            renderBackground(graphics);
+            super.render(graphics, mouseX, mouseY, delta);
             if (minecraft == null) {
                 return;
             }
+
+            PoseStack matrices = graphics.pose();
+
             for (int i = 0; i < signIds.length; i++) {
                 if (signIds[i] != null) {
-                    RenderYamanoteRailwaySign.drawSignForScreen(guiGraphics, font, signIds[i],
-                            (width - SIGN_SIZE * length) / 2F + i * SIGN_SIZE, 0, SIGN_SIZE,
-                            RenderYamanoteRailwaySign.getMaxWidth(signIds, i, false),
-                            RenderYamanoteRailwaySign.getMaxWidth(signIds, i, true),
-                            selectedIds, 0);
+                    RenderYamanoteRailwaySign.drawSign(matrices, null, null, font, signPos, signIds[i], (width - SIGN_SIZE * length) / 2F + i * SIGN_SIZE, 0, SIGN_SIZE, RenderYamanoteRailwaySign.getMaxWidth(signIds, i, false), RenderYamanoteRailwaySign.getMaxWidth(signIds, i, true), selectedIds, Direction.UP, 0, (textureId, x, y, size, flipTexture) -> {
+                        UtilitiesClient.beginDrawingTexture(textureId);
+                        graphics.blit(textureId, (int) x, (int) y, 0, 0, (int) size, (int) size, (int) size, (int) size);
+                    });
                 }
             }
             if (editingIndex >= 0) {
@@ -181,12 +188,11 @@ public class YamanoteRailwaySignScreen extends ScreenMapper implements IGui {
                     final CustomResources.CustomSign sign = RenderYamanoteRailwaySign.getSign(signId);
                     if (sign != null) {
                         final boolean moveRight = sign.hasCustomText() && sign.flipCustomText;
-                        RenderYamanoteRailwaySign.drawSignForScreen(guiGraphics, font, signId,
-                                (isBig ? xOffsetBig : xOffsetSmall) + x + (moveRight ? SIGN_BUTTON_SIZE * 2 : 0),
-                                BUTTON_Y_START + y, SIGN_BUTTON_SIZE, 2, 2, selectedIds, 0);
+                        UtilitiesClient.beginDrawingTexture(sign.textureId);
+                        RenderYamanoteRailwaySign.drawSign(matrices, null, null, font, signPos, signId, (isBig ? xOffsetBig : xOffsetSmall) + x + (moveRight ? SIGN_BUTTON_SIZE * 2 : 0), BUTTON_Y_START + y, SIGN_BUTTON_SIZE, 2, 2, selectedIds, Direction.UP, 0, (textureId, x1, y1, size, flipTexture) -> graphics.blit(textureId, (int) x1, (int) y1, 0, 0, (int) size, (int) size, (int) size, (int) size));
                     }
                 }, false);
-                guiGraphics.drawCenteredString(font, String.format("%s/%s", page + 1, totalPages), (width - PANEL_WIDTH - SQUARE_SIZE * 4) / 2 + PANEL_WIDTH + SQUARE_SIZE * 2, height - SQUARE_SIZE * 2 + TEXT_PADDING, ARGB_WHITE);
+                graphics.drawCenteredString(font, String.format("%s/%s", page + 1, totalPages), (width - PANEL_WIDTH - SQUARE_SIZE * 4) / 2 + PANEL_WIDTH + SQUARE_SIZE * 2, height - SQUARE_SIZE * 2 + TEXT_PADDING, ARGB_WHITE);
             }
         } catch (Exception e) {
             e.printStackTrace();

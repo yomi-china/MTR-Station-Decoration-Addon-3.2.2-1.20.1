@@ -64,22 +64,10 @@ public class MSDPacketTrainDataGuiServer extends PacketTrainDataBase {
 
     @SafeVarargs
     private static <T extends BlockEntityMapper> void setTileEntityDataAndWriteUpdate(ServerPlayer player, Consumer<T> setData, T... entities) {
-        final CatenaryData catenaryData = CatenaryData.getInstance(player.level());
-        if (catenaryData != null && entities.length > 0) {
-            final CompoundTag compoundTagOld = new CompoundTag();
-            entities[0].writeCompoundTag(compoundTagOld);
-            BlockPos blockPos = null;
-            long posLong = 0;
+        if (entities.length > 0) {
             for (final T entity : entities) {
                 setData.accept(entity);
-                final BlockPos entityPos = entity.getBlockPos();
-                if (blockPos == null || entityPos.asLong() > posLong) {
-                    blockPos = entityPos;
-                    posLong = entityPos.asLong();
-                }
             }
-            final CompoundTag compoundTagNew = new CompoundTag();
-            entities[0].writeCompoundTag(compoundTagNew);
         }
     }
 

@@ -54,9 +54,7 @@ public class RenderTrainsMixin {
                 renderedCatenaryMap.put(catenaryProduct, true);
             }
             if (catenary.catenaryType == CatenaryType.ELECTRIC) {
-                catenary.render((x1, y1, z1, x2, y2, z2, count, i, base, sinX, sinZ, increment) ->
-                        IDrawing.drawLine(matrices, vertexConsumers, (float) x1, (float) y1 + 0.5F, (float) z1, (float) x2, (float) y2 + 0.5F, (float) z2, 0, 0, 0)
-                );
+                renderElectricCatenaryStandard(catenary);
             } else if (catenary.catenaryType == CatenaryType.RIGID_SOFT_CATENARY) {
                 renderRigidSoftCatenaryStandard(catenary);
             } else {
@@ -96,9 +94,7 @@ public class RenderTrainsMixin {
                 renderedTransCatenaryMap.put(catenaryProduct, true);
             }
             if (catenary.catenaryType == CatenaryType.TRANS_ELECTRIC) {
-                catenary.render((x1, y1, z1, x2, y2, z2, count, i, base, sinX, sinZ, increment) ->
-                        IDrawing.drawLine(matrices, vertexConsumers, (float) x1, (float) y1 + 0.5F, (float) z1, (float) x2, (float) y2 + 0.5F, (float) z2, 0, 0, 0)
-                );
+                renderTransElectricCatenaryStandard(catenary);
             } else {
                 renderTransCatenaryStandard(catenary);
             }
@@ -214,6 +210,42 @@ public class RenderTrainsMixin {
                 }
                 IDrawing.drawTexture(matrices, vertexConsumer, (float) (x1 - sinX), (float) y1, (float) (z1 + sinZ), (float) (x2 - sinX), (float) y2, (float) (z2 + sinZ), (float) (x2 + sinX), (float) y2, (float) (z2 - sinZ), (float) (x1 + sinX), (float) y1, (float) (z1 - sinZ), 0.0F, 0.0F, 1.0F, 0.03125F, Direction.UP, -1, 0);
                 IDrawing.drawTexture(matrices, vertexConsumer, (float) (x2 - sinX), (float) y2, (float) (z2 + sinZ), (float) (x1 - sinX), (float) y1, (float) (z1 + sinZ), (float) (x1 + sinX), (float) y1, (float) (z1 - sinZ), (float) (x2 + sinX), (float) y2, (float) (z2 - sinZ), 0.0F, 0.03125F, 1.0F, 0.0F, Direction.UP, -1, 0);
+            });
+        });
+    }
+
+    private static void renderElectricCatenaryStandard(Catenary catenary) {
+        renderElectricCatenaryStandard(catenary, "msd:textures/block/overhead_line.png");
+    }
+
+    private static void renderElectricCatenaryStandard(Catenary catenary, String texture) {
+        final int maxCatenaryDistance = UtilitiesClient.getRenderDistance() * 16;
+        catenary.render((x1, y1, z1, x2, y2, z2, count, i, base, sinX, sinZ, increment) -> {
+            final BlockPos pos3 = RailwayData.newBlockPos(x1, y1, z1);
+            if (RenderTrains.shouldNotRender(pos3, maxCatenaryDistance, null)) {
+                return;
+            }
+            RenderTrains.scheduleRender(new ResourceLocation(texture), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matrices, vertexConsumer) -> {
+                IDrawing.drawTexture(matrices, vertexConsumer, (float) (x1 - sinX), (float) y1 + 0.5F, (float) (z1 + sinZ), (float) (x2 - sinX), (float) y2 + 0.5F, (float) (z2 + sinZ), (float) (x2 + sinX), (float) y2 + 0.5F, (float) (z2 - sinZ), (float) (x1 + sinX), (float) y1 + 0.5F, (float) (z1 - sinZ), 0.0F, 0.0F, 1.0F, 0.03125F, Direction.UP, -1, 0);
+                IDrawing.drawTexture(matrices, vertexConsumer, (float) (x2 - sinX), (float) y2 + 0.5F, (float) (z2 + sinZ), (float) (x1 - sinX), (float) y1 + 0.5F, (float) (z1 + sinZ), (float) (x1 + sinX), (float) y1 + 0.5F, (float) (z1 - sinZ), (float) (x2 + sinX), (float) y2 + 0.5F, (float) (z2 - sinZ), 0.0F, 0.03125F, 1.0F, 0.0F, Direction.UP, -1, 0);
+            });
+        });
+    }
+
+    private static void renderTransElectricCatenaryStandard(TransCatenary catenary) {
+        renderTransElectricCatenaryStandard(catenary, "msd:textures/block/overhead_line.png");
+    }
+
+    private static void renderTransElectricCatenaryStandard(TransCatenary catenary, String texture) {
+        final int maxCatenaryDistance = UtilitiesClient.getRenderDistance() * 16;
+        catenary.render((x1, y1, z1, x2, y2, z2, count, i, base, sinX, sinZ, increment) -> {
+            final BlockPos pos3 = RailwayData.newBlockPos(x1, y1, z1);
+            if (RenderTrains.shouldNotRender(pos3, maxCatenaryDistance, null)) {
+                return;
+            }
+            RenderTrains.scheduleRender(new ResourceLocation(texture), false, RenderTrains.QueuedRenderLayer.EXTERIOR, (matrices, vertexConsumer) -> {
+                IDrawing.drawTexture(matrices, vertexConsumer, (float) (x1 - sinX), (float) y1 + 0.5F, (float) (z1 + sinZ), (float) (x2 - sinX), (float) y2 + 0.5F, (float) (z2 + sinZ), (float) (x2 + sinX), (float) y2 + 0.5F, (float) (z2 - sinZ), (float) (x1 + sinX), (float) y1 + 0.5F, (float) (z1 - sinZ), 0.0F, 0.0F, 1.0F, 0.03125F, Direction.UP, -1, 0);
+                IDrawing.drawTexture(matrices, vertexConsumer, (float) (x2 - sinX), (float) y2 + 0.5F, (float) (z2 + sinZ), (float) (x1 - sinX), (float) y1 + 0.5F, (float) (z1 + sinZ), (float) (x1 + sinX), (float) y1 + 0.5F, (float) (z1 - sinZ), (float) (x2 + sinX), (float) y2 + 0.5F, (float) (z2 - sinZ), 0.0F, 0.03125F, 1.0F, 0.0F, Direction.UP, -1, 0);
             });
         });
     }
